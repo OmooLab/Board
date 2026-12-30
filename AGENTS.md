@@ -1,53 +1,29 @@
-# 在 Windows x64 安装贴板
+# Windows x64 安装贴板
 
-以下流程只用于用户主动要求安装 Board 的对话。用户指定的目标和版本优先。
+仅在用户主动要求安装或更新时操作。用户只说「帮我安装 https://github.com/OmooLab/Board」时，按当前对话宿主安装一个插件。用户指定插件仓库时优先按仓库选择。只有无法识别目标时才询问。
 
-## 确定安装目标
+| 目标        | 第一行的 `$client` | 验收结果                                                   |
+| ----------- | ------------------ | ---------------------------------------------------------- |
+| DSH Desktop | `Dsh`              | 桌面配置的 bundles 包含来自 OmooLab/Board-DSH 的 dsh-board |
+| Codex       | `Codex`            | Git 市场 omoolab-board 中的 board 已启用                   |
 
-用户只说「帮我安装 https://github.com/OmooLab/Board」时，默认给当前对话宿主安装插件。按对话环境判断，即使电脑上同时装了两款应用，也只安装当前这一款。
+在权限界面申请下载、写入用户安装目录和注册所选插件的权限。只使用正式版。无需扫描工作区、手动克隆、单独安装 Skill 或运行 npm。拒绝授权时停止。
 
-| 对话宿主                        | `$client` | 注册结果                          |
-| ------------------------------- | --------- | --------------------------------- |
-| DeepSeek Harness Desktop（DSH） | `Dsh`     | 桌面配置中的 `dsh-board`          |
-| Codex                           | `Codex`   | 本地市场 `board-app` 中的 `board` |
+## 安装或更新插件
 
-只有用户明确要独立桌面版时才选 `Desktop`。宿主无法判断时再询问。无需扫描工作区、克隆仓库、安装 Node.js 或单独安装 Skill。GitHub 仓库地址是使用指南，插件由 Release 中的安装脚本注册。
-
-## 下载、校验、安装
-
-按上表设置第一行，默认安装[最新正式版](https://github.com/OmooLab/Board/releases/latest)。用宿主的权限确认界面申请本次下载、写入用户安装目录和注册插件所需的权限。权限被拒绝时停止。首次安装期间可保持宿主运行。
+按上表设置第一行，然后执行。脚本仅在缺少共享核心时安装核心。后续插件更新使用宿主自带的插件命令。不要自行退出宿主、信任钩子或覆盖用户配置。
 
 ```powershell
 $client = 'Dsh'
 $ErrorActionPreference = 'Stop'
-$url = curl.exe -fsSIL --proto '=https' -o NUL -w '%{url_effective}' https://github.com/OmooLab/Board/releases/latest
-if ($LASTEXITCODE -or $url -cnotmatch '^https://github\.com/OmooLab/Board/releases/tag/(v\d+\.\d+\.\d+)$') { throw 'Invalid release URL' }
-$tag = $Matches[1]
-$dir = Join-Path ([IO.Path]::GetTempPath()) ('Board-' + [guid]::NewGuid())
-New-Item -ItemType Directory -Path $dir | Out-Null
-foreach ($file in 'Install-Board.ps1', 'SHA256SUMS.txt', 'Board.exe') {
-    curl.exe --fail --silent --show-error --location --retry 3 --proto '=https' --output (Join-Path $dir $file) "https://github.com/OmooLab/Board/releases/download/$tag/$file"
-    if ($LASTEXITCODE) { throw "Download failed: $file" }
-}
-$script = Join-Path $dir 'Install-Board.ps1'
-$hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $script).Hash.ToLowerInvariant()
-if ((Get-Content (Join-Path $dir 'SHA256SUMS.txt')) -cnotcontains "$hash  Install-Board.ps1") { throw 'SHA256 mismatch' }
+$script = Join-Path ([IO.Path]::GetTempPath()) ('Board-' + [guid]::NewGuid() + '.ps1')
+curl.exe -fsSL --retry 3 --proto '=https' -o $script https://raw.githubusercontent.com/OmooLab/Board/main/Install-Plugin.ps1
+if ($LASTEXITCODE) { throw 'Download failed' }
+if ((Get-FileHash -LiteralPath $script).Hash -ne '7addc80f7138e8dca62c1dc9abf204996a5dc552997e8c867ba23938488dd5e5') { throw 'SHA256 mismatch' }
 powershell.exe -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File $script -Client $client
-if ($LASTEXITCODE) { throw 'Board installation failed' }
-if (!(Test-Path "$env:LOCALAPPDATA\Programs\Board\Board.exe")) { throw 'Board.exe missing' }
-if ($client -eq 'Dsh') {
-    $root = if ($env:DSH_HOME) { $env:DSH_HOME } else { "$HOME\.dsh" }
-    $profileData = Get-Content -Raw -Encoding UTF8 "$root\profiles\desktop\package.json" | ConvertFrom-Json
-    if ($profileData.dsh.profile.bundles -notcontains 'dsh-board') { throw 'DSH registration missing' }
-} elseif ($client -eq 'Codex') {
-    $root = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { "$HOME\.codex" }
-    $plugin = Join-Path $root "plugins\cache\board-app\board\$($tag.Substring(1))"
-    if (!(Test-Path "$plugin\.mcp.json") -or !(Test-Path "$plugin\skills\board\SKILL.md")) { throw 'Codex registration missing' }
-}
+if ($LASTEXITCODE) { throw 'Plugin installation failed' }
 ```
 
-脚本会校验同目录的 `Board.exe`。保留系统安全策略，勿自动信任钩子或替用户退出应用。
+若检测到旧版 Codex 本地插件 `board@board-app`，按[迁移说明](docs/install.md)提示用户确认后再移除旧插件并重试。保留开发版和其他插件。安装成功后提醒重启宿主。DSH 需从托盘退出再打开，在右侧栏选择贴板。Codex 可在重启后说「打开贴板」。只有亲自看到侧栏后才能声称界面已打开。
 
-## 确认结果
-
-确认已注册后，提示用户重启当前宿主。DSH 需从托盘退出，再到右侧栏打开贴板。Codex 可在重启后发送「打开贴板」。没有实际看到面板时只报告注册结果。
+用户明确要求桌面版或更新核心时，按[核心安装说明](docs/install.md)操作。不要用更新插件代替更新核心。

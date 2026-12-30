@@ -10,16 +10,12 @@
 
 > 帮我安装 https://github.com/OmooLab/Board
 
-默认只给当前对话所在的应用安装最新正式版插件。DSH Desktop 选择 `Dsh`，Codex 选择 `Codex`。请核对应用提示的下载与安装权限，安装后重启当前应用。
+默认只安装当前应用的插件。按提示确认权限，安装后重启宿主。首次安装会准备共享核心，无需另外安装桌面版、Node.js 或 Rust。
 
-[给安装助手的操作说明](AGENTS.md) 提供可直接运行的校验和安装命令。[Board Skill](skills/board/SKILL.md) 随 Codex 插件安装，供安装后操作贴板使用。
+| Windows x64 | 下载与更新                                                   |
+| ----------- | ------------------------------------------------------------ |
+| 贴板        | [桌面程序](https://github.com/OmooLab/Board/releases/latest) |
+| DSH Desktop | [Board-DSH](https://github.com/OmooLab/Board-DSH)            |
+| Codex       | [Board-Codex](https://github.com/OmooLab/Board-Codex)        |
 
-## 手动安装
-
-| 我想用     | 从同一条 Release 下载                 | 下一步                          |
-| ---------- | ------------------------------------- | ------------------------------- |
-| 桌面贴板   | `Board.exe`                           | 双击运行                        |
-| Codex 插件 | `Install-Board.ps1`、`SHA256SUMS.txt` | [安装到 Codex](docs/install.md) |
-| DSH 插件   | `Install-Board.ps1`、`SHA256SUMS.txt` | [安装到 DSH](docs/install.md)   |
-
-插件会自动下载并校验 Board。无需预装桌面版、Node.js 或 Rust。桌面窗口使用 Microsoft Edge WebView2。
+[给安装助手的说明](AGENTS.md)　[手动安装和旧版迁移](docs/install.md)　[Codex Skill](https://github.com/OmooLab/Board-Codex/blob/main/plugins/board/skills/board/SKILL.md)

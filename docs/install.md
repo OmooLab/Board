@@ -1,54 +1,43 @@
-# Windows x64 安装指南
+# Windows x64 安装与更新
 
-桌面版、Codex 和 DeepSeek Harness（DSH）共用一个 Board 程序。只运行所需的安装命令。安装插件需要先装好对应的桌面宿主。
+贴板、DSH 和 Codex 共用一个核心。两个插件分别由各自宿主管理。
 
-在 DSH Desktop 或 Codex 里说「帮我安装 https://github.com/OmooLab/Board」，默认给当前应用安装[最新正式版](https://github.com/OmooLab/Board/releases/latest)插件。助手可按[安装说明](../AGENTS.md)完成下载、校验和注册。
+## 安装插件
 
-## 下载与校验
+先启动一次对应宿主。把「帮我安装 https://github.com/OmooLab/Board」发给 DSH Desktop 或 Codex 即可。你也可以在 PowerShell 中运行[安装助手说明](../AGENTS.md)里的命令，第一行选 `Dsh` 或 `Codex`。Git 来源需要宿主可使用 Git。
 
-手动安装时，在空目录打开 PowerShell，运行下面的命令。下载或校验失败时请停止安装。
+安装完成后重启宿主。DSH 从托盘退出后重新打开，在对话右侧栏选择贴板。Codex 重启后发送「打开贴板」。按需检查并信任 Stop 钩子。
+
+## 从旧版迁移
+
+- DSH 旧版使用本地路径。执行一次新版插件安装，检查桌面配置中 `dsh-board` 已指向 GitHub 的正式标签。
+- Codex 旧版使用本地市场 `board-app`。先在插件管理中卸载该市场下的贴板，或确认后执行 `codex plugin remove board@board-app`，再安装新版。请保留开发用的 `board-local` 和已有素材。
+
+## 更新插件
+
+- [DSH](https://github.com/OmooLab/Board-DSH) 通过宿主更新 Git 来源，或重跑安装命令以切换到最新正式标签。
+- [Codex](https://github.com/OmooLab/Board-Codex) 刷新 Git 市场 `omoolab-board`，再更新 `board` 插件。
+
+更新插件不会替换已经安装的核心。
+
+## 安装或更新核心
+
+桌面独立使用时，从[正式版](https://github.com/OmooLab/Board/releases/latest)下载 `Board.exe` 双击运行。桌面窗口使用 Microsoft Edge WebView2。
+
+有托盘更新入口的版本会检查新版本，点击下载后再选择退出并安装。先保存工作并退出仍连接贴板的宿主。旧版没有更新入口时，可手动升级。
+
+手动安装到共享目录或升级时，请退出贴板和连接中的宿主。把同一条正式版的 `Install-Board.ps1`、`SHA256SUMS.txt` 和 `Board.exe` 下载到空目录，打开 PowerShell 运行
 
 ```powershell
 $ErrorActionPreference = 'Stop'
-$url = curl.exe -fsSIL --proto '=https' -o NUL -w '%{url_effective}' https://github.com/OmooLab/Board/releases/latest
-if ($LASTEXITCODE -or $url -cnotmatch '^https://github\.com/OmooLab/Board/releases/tag/(v\d+\.\d+\.\d+)$') { throw 'Invalid release URL' }
-$tag = $Matches[1]
-foreach ($file in 'Install-Board.ps1', 'SHA256SUMS.txt') {
-    curl.exe --fail --location --proto '=https' --output $file "https://github.com/OmooLab/Board/releases/download/$tag/$file"
-    if ($LASTEXITCODE) { throw "Download failed: $file" }
+foreach ($file in 'Install-Board.ps1','Board.exe') {
+    $hash = (Get-FileHash -LiteralPath $file).Hash.ToLowerInvariant()
+    if ((Get-Content .\SHA256SUMS.txt) -cnotcontains "$hash  $file") { throw 'SHA256 mismatch' }
 }
-$hash = (Get-FileHash -Algorithm SHA256 .\Install-Board.ps1).Hash.ToLowerInvariant()
-if ((Get-Content .\SHA256SUMS.txt) -cnotcontains "$hash  Install-Board.ps1") { throw 'SHA256 mismatch' }
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\Install-Board.ps1
+if ($LASTEXITCODE) { throw 'Installation failed' }
 ```
 
-也可以手动下载同一版本的两个附件，再运行最后两行核对脚本。脚本会校验同目录的 `Board.exe` 或从该版本下载程序，再写入当前用户的安装目录。
-
-### Codex
-
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\Install-Board.ps1 -Client Codex
-```
-
-关闭后重新打开 Codex，检查插件列表中的「贴板」，再发送「打开当前项目的贴板」。需要自动收集项目图片和视频时，请自行检查并信任 Board 的 Stop 钩子。
-
-### DSH
-
-请先启动一次 DSH Desktop，让它创建桌面配置。首次安装时可以保持 DSH 打开。
-
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\Install-Board.ps1 -Client Dsh
-```
-
-安装成功后从托盘退出并重新打开 DSH Desktop，在项目对话右侧栏选择「贴板」。如果程序正在使用且升级被阻止，请先保存工作，退出贴板和相关宿主后重试。
-
-### 桌面
-
-只想试用时，直接下载并运行 `Board.exe`。需要安装到插件共用的目录或升级程序时，先退出运行中的贴板和已连接的宿主，再运行以下命令。
-
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\Install-Board.ps1 -Client Desktop
-```
-
-程序位于 `%LOCALAPPDATA%\Programs\Board\Board.exe`。升级后可用同一版本的脚本重新安装所需插件。
+共享程序位于 `%LOCALAPPDATA%\Programs\Board\Board.exe`。单独下载到其他目录的便携版需在它自己的位置更新。
 
 [返回首页](../README.md)
