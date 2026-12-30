@@ -25,8 +25,8 @@ if ($LASTEXITCODE -or $url -cnotmatch '^https://github\.com/OmooLab/Board/releas
 $tag = $Matches[1]
 $dir = Join-Path ([IO.Path]::GetTempPath()) ('Board-' + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $dir | Out-Null
-foreach ($file in 'Install-Board.ps1', 'SHA256SUMS.txt') {
-    curl.exe --fail --silent --show-error --location --proto '=https' --output (Join-Path $dir $file) "https://github.com/OmooLab/Board/releases/download/$tag/$file"
+foreach ($file in 'Install-Board.ps1', 'SHA256SUMS.txt', 'Board.exe') {
+    curl.exe --fail --silent --show-error --location --retry 3 --proto '=https' --output (Join-Path $dir $file) "https://github.com/OmooLab/Board/releases/download/$tag/$file"
     if ($LASTEXITCODE) { throw "Download failed: $file" }
 }
 $script = Join-Path $dir 'Install-Board.ps1'
@@ -46,7 +46,7 @@ if ($client -eq 'Dsh') {
 }
 ```
 
-脚本会从同一版本下载并校验 `Board.exe`。保留系统安全策略，勿自动信任钩子或替用户退出应用。
+脚本会校验同目录的 `Board.exe`。保留系统安全策略，勿自动信任钩子或替用户退出应用。
 
 ## 确认结果
 
