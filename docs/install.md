@@ -10,8 +10,9 @@
 
 ```powershell
 $ErrorActionPreference = 'Stop'
-$tag = (Invoke-RestMethod 'https://api.github.com/repos/OmooLab/Board/releases/latest').tag_name
-if ($tag -cnotmatch '^v\d+\.\d+\.\d+$') { throw 'Invalid release tag' }
+$url = curl.exe -fsSIL --proto '=https' -o NUL -w '%{url_effective}' https://github.com/OmooLab/Board/releases/latest
+if ($LASTEXITCODE -or $url -cnotmatch '^https://github\.com/OmooLab/Board/releases/tag/(v\d+\.\d+\.\d+)$') { throw 'Invalid release URL' }
+$tag = $Matches[1]
 foreach ($file in 'Install-Board.ps1', 'SHA256SUMS.txt') {
     curl.exe --fail --location --proto '=https' --output $file "https://github.com/OmooLab/Board/releases/download/$tag/$file"
     if ($LASTEXITCODE) { throw "Download failed: $file" }

@@ -20,8 +20,9 @@
 ```powershell
 $client = 'Dsh'
 $ErrorActionPreference = 'Stop'
-$tag = (Invoke-RestMethod 'https://api.github.com/repos/OmooLab/Board/releases/latest').tag_name
-if ($tag -cnotmatch '^v\d+\.\d+\.\d+$') { throw 'Invalid release tag' }
+$url = curl.exe -fsSIL --proto '=https' -o NUL -w '%{url_effective}' https://github.com/OmooLab/Board/releases/latest
+if ($LASTEXITCODE -or $url -cnotmatch '^https://github\.com/OmooLab/Board/releases/tag/(v\d+\.\d+\.\d+)$') { throw 'Invalid release URL' }
+$tag = $Matches[1]
 $dir = Join-Path ([IO.Path]::GetTempPath()) ('Board-' + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $dir | Out-Null
 foreach ($file in 'Install-Board.ps1', 'SHA256SUMS.txt') {
