@@ -4,11 +4,11 @@
 
 **[下载 Windows x64 版本](https://github.com/OmooLab/Board/releases)**　[使用指南](docs/guide.md)　[安装插件](docs/install.md)　[反馈问题](https://github.com/OmooLab/Board/issues)
 
-| 我想用     | 从同一条 Release 下载 | 下一步                                |
-| ---------- | --------------------- | ------------------------------------- |
-| 桌面贴板   | `Board.exe`           | 双击运行                              |
-| Codex 插件 | `Install-Board.ps1`   | [安装到 Codex](docs/install.md#codex) |
-| DSH 插件   | `Install-Board.ps1`   | [安装到 DSH](docs/install.md#dsh)     |
+| 我想用     | 从同一条 Release 下载                 | 下一步                          |
+| ---------- | ------------------------------------- | ------------------------------- |
+| 桌面贴板   | `Board.exe`                           | 双击运行                        |
+| Codex 插件 | `Install-Board.ps1`、`SHA256SUMS.txt` | [安装到 Codex](docs/install.md) |
+| DSH 插件   | `Install-Board.ps1`、`SHA256SUMS.txt` | [安装到 DSH](docs/install.md)   |
 
 插件会自动下载并校验 Board。无需预装桌面版、Node.js 或 Rust。桌面窗口使用 Microsoft Edge WebView2。标有 Pre-release 的版本用于试用。
 
