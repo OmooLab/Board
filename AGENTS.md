@@ -1,6 +1,6 @@
 # Windows x64 安装一览
 
-安装前确认核心正式版包含 `OneBoard.exe`，对应插件正式版包含 `OneBoard-Codex.zip` 或 `OneBoard-DSH.zip`。如尚未发布，告知用户并停止安装。
+安装前确认一览正式版包含 `OneBoard.windows-x64.exe`，所选插件已有 0.2.0 或更高正式版。插件使用 Git 安装，不下载源码压缩包。
 
 仅在用户主动要求安装或更新时操作。用户只说「帮我安装 https://github.com/OmooLab/OneBoard」时，按当前对话宿主安装一个插件。用户指定插件仓库时优先按仓库选择。只有无法识别目标时才询问。
 
@@ -19,9 +19,9 @@
 $client = 'Dsh'
 $ErrorActionPreference = 'Stop'
 $script = Join-Path ([IO.Path]::GetTempPath()) ('OneBoard-' + [guid]::NewGuid() + '.ps1')
-curl.exe -fsSL --retry 3 --proto '=https' -o $script https://raw.githubusercontent.com/OmooLab/OneBoard/main/Install-Plugin.ps1
+curl.exe -fsSL --retry 3 --proto '=https' -o $script https://raw.githubusercontent.com/OmooLab/OneBoard/main/Install-OneBoard.ps1
 if ($LASTEXITCODE) { throw 'Download failed' }
-if ((Get-FileHash -LiteralPath $script).Hash -ne 'ee1ec73f368512b7c752be85daccb4d1ab16fd35cad83b6272ca7513c49f06bc') { throw 'SHA256 mismatch' }
+if ((Get-FileHash -LiteralPath $script).Hash -ne 'e189f9d7a491a562a48e74e4005c6484b339dcf430f09bab86cba804423da938') { throw 'SHA256 mismatch' }
 powershell.exe -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File $script -Client $client
 if ($LASTEXITCODE) { throw 'Plugin installation failed' }
 ```

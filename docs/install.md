@@ -1,38 +1,37 @@
-# Windows x64 安装与更新
+# 一览 Windows x64
 
-一览、DSH 和 Codex 共用一个核心。两个插件分别由各自宿主管理。
+独立使用只需从[正式版](https://github.com/OmooLab/OneBoard/releases/latest)下载 `OneBoard.windows-x64.exe`，双击运行。需要 Microsoft Edge WebView2。可在托盘检查更新，在设置中查看第三方许可。
 
-## 安装插件
+## 手动安装插件
 
-先启动一次对应宿主。把「帮我安装 https://github.com/OmooLab/OneBoard」发给 DSH Desktop 或 Codex 即可。你也可以在 PowerShell 中运行[安装助手说明](../AGENTS.md)里的命令，第一行选 `Dsh` 或 `Codex`。Git 来源需要宿主可使用 Git。
+先安装 Git，启动一次对应宿主。在 PowerShell 中运行下面对应的一段命令。脚本会校验程序下载，准备共享程序，并让宿主通过 Git 安装插件。无需下载 ZIP 或源码。
 
-安装完成后重启宿主。DSH 从托盘退出后重新打开，在对话右侧栏选择 OneBoard。Codex 重启后发送「打开一览」。按需检查并信任 Stop 钩子。
-
-## 更新插件
-
-- [DSH](https://github.com/OmooLab/OneBoard-DSH) 通过宿主更新 Git 来源，或重跑安装命令以切换到最新正式标签。
-- [Codex](https://github.com/OmooLab/OneBoard-Codex) 刷新 Git 市场 `omoolab-oneboard`，再更新 `oneboard` 插件。
-
-更新插件不会替换已经安装的核心。
-
-## 安装或更新核心
-
-桌面独立使用时，从[正式版](https://github.com/OmooLab/OneBoard/releases/latest)下载 `OneBoard.exe` 双击运行。桌面窗口使用 Microsoft Edge WebView2。
-
-通过托盘检查新版本，点击下载后再选择退出并安装。先保存工作并退出仍连接一览的宿主。
-
-手动安装到共享目录或升级时，请退出一览和连接中的宿主。把同一条正式版的 `Install-OneBoard.ps1`、`SHA256SUMS.txt` 和 `OneBoard.exe` 下载到空目录，打开 PowerShell 运行
+### Codex
 
 ```powershell
-$ErrorActionPreference = 'Stop'
-foreach ($file in 'Install-OneBoard.ps1','OneBoard.exe') {
-    $hash = (Get-FileHash -LiteralPath $file).Hash.ToLowerInvariant()
-    if ((Get-Content .\SHA256SUMS.txt) -cnotcontains "$hash  $file") { throw 'SHA256 mismatch' }
-}
-powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\Install-OneBoard.ps1
-if ($LASTEXITCODE) { throw 'Installation failed' }
+$script = Join-Path $env:TEMP ("OneBoard-" + [guid]::NewGuid() + ".ps1")
+curl.exe -fsSL --proto '=https' -o $script https://raw.githubusercontent.com/OmooLab/OneBoard/main/Install-OneBoard.ps1
+if ($LASTEXITCODE -or (Get-FileHash -LiteralPath $script).Hash -ne 'e189f9d7a491a562a48e74e4005c6484b339dcf430f09bab86cba804423da938') { throw 'Check download' }
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File $script -Client Codex
 ```
 
-共享程序位于 `%LOCALAPPDATA%\Programs\OneBoard\OneBoard.exe`。单独下载到其他目录的便携版需在它自己的位置更新。
+重启 Codex，发送「打开一览」。按需查看并信任 Stop 钩子。更新时刷新插件市场 `omoolab-oneboard`，再更新 `oneboard`。
+
+### DSH
+
+```powershell
+$script = Join-Path $env:TEMP ("OneBoard-" + [guid]::NewGuid() + ".ps1")
+curl.exe -fsSL --proto '=https' -o $script https://raw.githubusercontent.com/OmooLab/OneBoard/main/Install-OneBoard.ps1
+if ($LASTEXITCODE -or (Get-FileHash -LiteralPath $script).Hash -ne 'e189f9d7a491a562a48e74e4005c6484b339dcf430f09bab86cba804423da938') { throw 'Check download' }
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File $script -Client Dsh
+```
+
+从托盘退出并重新打开 DeepSeek Harness，在右侧栏选择 OneBoard。更新时在宿主中检查 Git 来源，或重新运行以上命令。
+
+## 共享程序
+
+两个插件使用同一份 `%LOCALAPPDATA%\Programs\OneBoard\OneBoard.exe`。安装插件只在缺少程序时下载。更新插件不会替换已有的共享程序。
+
+仅安装或更新共享程序时，退出一览及连接中的宿主，把上方命令最后的 `-Client Codex` 或 `-Client Dsh` 改成 `-Client Desktop` 后运行。独立下载的程序仍在原位置更新。
 
 [返回首页](../README.md)

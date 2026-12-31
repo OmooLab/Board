@@ -2,13 +2,15 @@
 
 在一张可缩放的画布上整理本地图片、视频和项目文件。打开 Codex 或 DeepSeek Harness 时，可以在对话旁继续使用同一批素材。
 
-下载与安装适用于一览 0.2.0 起的版本，请在发布页确认包含 `OneBoard.exe`。
+从 0.2.0 起，Windows x64 下载 `OneBoard.windows-x64.exe`，双击运行，无需安装。
 
 **[下载 Windows x64 版本](https://github.com/OmooLab/OneBoard/releases/latest)**　[使用指南](docs/guide.md)　[安装插件](docs/install.md)　[反馈问题](https://github.com/OmooLab/OneBoard/issues)
 
-## 让 DSH Desktop 或 Codex 帮你安装
+## 安装插件
 
-在对应的桌面应用里发一句话。
+[手动安装 Codex 插件](docs/install.md#codex)　[手动安装 DSH 插件](docs/install.md#dsh)
+
+也可以在对应的桌面应用里发一句话。
 
 > 帮我安装 https://github.com/OmooLab/OneBoard
 
